@@ -1,0 +1,111 @@
+[versions]
+kyantShapes = "1.2.0"
+kyantBackdrop = "2.0.0"
+miuix = "0.9.5-rc01"
+agp = "9.5.2"
+biometric = "1.4.0-rc01"
+coilGif = "3.6.3"
+mmslib = "1.0.1"
+cloudy = "0.7.1"
+coilCompose = "3.6.3"
+coilVideo = "3.6.3"
+colorpickerCompose = "1.3.0"
+ezVcard = "0.12.2"
+glanceAppwidget = "1.2.0"
+glanceMaterial3 = "1.2.0"
+haze = "2.1.0"
+hazeBlur = "2.1.0"
+hazeMaterials = "1.7.3"
+koinAndroid = "4.2.2"
+koinAndroidxCompose = "4.2.2"
+koinAndroidxStartup = "4.2.2"
+kotlin = "2.4.21"
+coreKtx = "1.19.1"
+lifecycleRuntimeKtx = "2.11.1"
+activityCompose = "1.13.0"
+composeBom = "2026.11.01"
+kotlinxSerializationJson = "1.13.0"
+lottieCompose = "6.7.1"
+materialKolor = "5.0.1"
+media3Exoplayer = "1.11.1"
+media3UiCompose = "1.11.1"
+nekobites = "1.1.2"
+pagingCompose = "3.5.3"
+serialization = "2.4.21"
+roomCompiler = "2.8.5"
+roomKtx = "2.8.5"
+ksp = "2.3.6"
+material3 = "1.5.0"
+nav3Core = "1.2.2"
+datastorePreferences = "1.3.0"
+coreSplashscreen = "1.2.0"
+foundationLayout = "1.13.0"
+lifecycleViewmodelNav3 = "2.11.1"
+squircleShape = "5.4.0"
+sweetselectCompose = "1.0.1"
+workRuntimeKtx = "2.12.0"
+zoomable = "2.16.0"
+
+
+
+[libraries]
+kyant-shapes = { module = "io.github.kyant0:shapes", version.ref = "kyantShapes" }
+kyant-backdrop = { module = "io.github.kyant0:backdrop", version.ref = "kyantBackdrop" }
+miuix-preference = { module = "top.yukonga.miuix.kmp:miuix-preference-android", version.ref = "miuix" }
+miuix-ui = { module = "top.yukonga.miuix.kmp:miuix-ui-android", version.ref = "miuix" }
+miuix-material = { module = "top.yukonga.miuix.kmp:miuix-material-android", version.ref = "miuix" }
+miuix-blur = { module = "top.yukonga.miuix.kmp:miuix-blur-android", version.ref = "miuix" }
+miuix-glass = { module = "top.yukonga.miuix.kmp:miuix-glass-android", version.ref = "miuix" }
+androidx-paging-compose = { module = "androidx.paging:paging-compose", version.ref = "pagingCompose" }
+androidx-biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
+androidx-biometric-compose = { module = "androidx.biometric:biometric-compose", version.ref = "biometric" }
+coil-gif = { module = "io.coil-kt.coil3:coil-gif", version.ref = "coilGif" }
+mmslib = { module = "org.fossify:mmslib", version.ref = "mmslib" }
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glanceAppwidget" }
+androidx-glance-material3 = { module = "androidx.glance:glance-material3", version.ref = "glanceMaterial3" }
+androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycleRuntimeKtx" }
+androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "coreSplashscreen" }
+androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
+androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+androidx-media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "media3Exoplayer" }
+androidx-media3-ui-compose = { module = "androidx.media3:media3-ui-compose", version.ref = "media3UiCompose" }
+androidx-ui = { group = "androidx.compose.ui", name = "ui" }
+androidx-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics" }
+androidx-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
+androidx-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+androidx-material3 = { group = "androidx.compose.material3", name = "material3", version.ref = "material3" }
+androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "workRuntimeKtx" }
+cloudy = { module = "com.github.skydoves:cloudy", version.ref = "cloudy" }
+coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coilCompose" }
+coil-video = { module = "io.coil-kt.coil3:coil-video", version.ref = "coilVideo" }
+colorpicker-compose = { module = "com.github.skydoves:colorpicker-compose", version.ref = "colorpickerCompose" }
+ez-vcard = { module = "com.googlecode.ez-vcard:ez-vcard", version.ref = "ezVcard" }
+haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
+haze-blur = { module = "dev.chrisbanes.haze:haze-blur", version.ref = "hazeBlur" }
+haze-materials = { module = "dev.chrisbanes.haze:haze-materials", version.ref = "hazeMaterials" }
+koin-android = { module = "io.insert-koin:koin-android", version.ref = "koinAndroid" }
+koin-androidx-compose = { module = "io.insert-koin:koin-androidx-compose", version.ref = "koinAndroidxCompose" }
+koin-androidx-startup = { module = "io.insert-koin:koin-androidx-startup", version.ref = "koinAndroidxStartup" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
+androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "roomCompiler" }
+androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "roomKtx" }
+androidx-navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "nav3Core" }
+androidx-navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "nav3Core" }
+androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastorePreferences" }
+lottie-compose = { module = "com.airbnb.android:lottie-compose", version.ref = "lottieCompose" }
+material-kolor = { module = "com.materialkolor:material-kolor", version.ref = "materialKolor" }
+androidx-foundation-layout = { group = "androidx.compose.foundation", name = "foundation-layout", version.ref = "foundationLayout" }
+androidx-lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "lifecycleViewmodelNav3" }
+nekobites = { module = "io.github.sosauce:nekobites", version.ref = "nekobites" }
+squircle-shape = { module = "com.stoyanvuchev:squircle-shape", version.ref = "squircleShape" }
+sweetselect-compose = { module = "io.github.sosauce:sweetselect-compose", version.ref = "sweetselectCompose" }
+zoomable = { module = "net.engawapg.lib:zoomable", version.ref = "zoomable" }
+
+
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "serialization"}
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }

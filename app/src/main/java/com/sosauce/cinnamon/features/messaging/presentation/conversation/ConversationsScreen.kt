@@ -1,0 +1,306 @@
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
+package com.sosauce.cinnamon.features.messaging.presentation.conversation
+
+import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.paging.LoadState
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.itemKey
+import com.sosauce.cinnamon.R
+import com.sosauce.cinnamon.app.navigation.Screen
+import com.sosauce.cinnamon.core.ui.components.ConversationsSelectedBar
+import com.sosauce.cinnamon.core.ui.components.searchbars.GlassFab
+import com.sosauce.cinnamon.core.ui.components.searchbars.MainSearchbar
+import com.sosauce.cinnamon.core.ui.glass.GlassPillButton
+import com.sosauce.cinnamon.core.ui.glass.GlassScaffold
+import com.sosauce.cinnamon.core.ui.glass.MainGlassTopBar
+import com.sosauce.cinnamon.core.utils.LazyListKeys
+import com.sosauce.cinnamon.core.utils.PermissionUtils
+import com.sosauce.cinnamon.core.utils.selfAlignHorizontally
+import com.sosauce.cinnamon.features.messaging.domain.CuteConversation
+import com.sosauce.cinnamon.features.messaging.presentation.conversation.components.Conversation
+import com.sosauce.cinnamon.features.messaging.presentation.conversation.components.PinnedConversation
+import com.sosauce.cinnamon.setup.SetupDefaultMessageApp
+import com.sosauce.cinnamon.core.ui.miuix.LoadingBox
+import com.sosauce.cinnamon.core.ui.miuix.NoXFound
+import com.sosauce.sweetselect.SweetSelectState
+import com.sosauce.sweetselect.rememberSweetSelectState
+import com.sosauce.cinnamon.core.ui.style.rememberMainTopBarScrollBehavior
+
+@Composable
+fun SharedTransitionScope.ConversationsScreen(
+    state: ConversationsState,
+    conversations: LazyPagingItems<CuteConversation>,
+    textFieldState: TextFieldState,
+    onNavigate: (Screen) -> Unit,
+    onDefaultSmsAppChanged: (Boolean) -> Unit,
+    onHandleConversationsAction: (ConversationsAction) -> Unit
+) {
+    val listState = rememberLazyListState()
+    val scrollBehavior = rememberMainTopBarScrollBehavior()
+    val sweetSelectState = rememberSweetSelectState<CuteConversation>()
+    val isDefaultSmsApp by PermissionUtils.observeHasDefaultApp(PermissionUtils.SMS)
+
+    LaunchedEffect(isDefaultSmsApp) {
+        onDefaultSmsAppChanged(isDefaultSmsApp)
+    }
+
+    GlassScaffold(
+        sharedTransitionScope = this,
+        topBar = {
+            MainGlassTopBar(
+                title = stringResource(R.string.messages),
+                isContentScrolled = listState.canScrollBackward,
+                scrollBehavior = scrollBehavior,
+                onNavigate = onNavigate
+            )
+        },
+        bottomBar = {
+            MainSearchbar(
+                textFieldState = textFieldState,
+                isInSelectionMode = sweetSelectState.isInSelectionMode,
+                fab = GlassFab(
+                    icon = R.drawable.add,
+                    visible = isDefaultSmsApp,
+                    onClick = { onNavigate(Screen.StartConversation) }
+                ),
+                selectedBar = {
+                    ConversationsSelectedBar(
+                        modifier = Modifier.selfAlignHorizontally(),
+                        // only what's loaded, see paging
+                        items = state.pinnedConversations + conversations.itemSnapshotList.items,
+                        multiSelectState = sweetSelectState,
+                        onDeleteConversations = {
+                            val threadIds = sweetSelectState.selectedItems.map { it.threadId }
+                            onHandleConversationsAction(
+                                ConversationsAction.DeleteConversations(threadIds)
+                            )
+                            sweetSelectState.clearSelected()
+                        },
+                        onArchiveThreads = {
+                            val threadIds = sweetSelectState.selectedItems.map { it.threadId }
+                            onHandleConversationsAction(
+                                ConversationsAction.ArchiveConversations(threadIds)
+                            )
+                            sweetSelectState.clearSelected()
+                        },
+                        onPinThreads = {
+                            val threadIds = sweetSelectState.selectedItems.map { it.threadId }
+                            onHandleConversationsAction(
+                                ConversationsAction.PinConversations(threadIds)
+                            )
+                            sweetSelectState.clearSelected()
+                        }
+                    )
+                },
+                onNavigate = onNavigate
+            )
+        }
+    ) { paddingValues ->
+        if (!isDefaultSmsApp) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+            ) {
+                SetupDefaultMessageApp(onNext = {})
+            }
+        } else {
+            LoadingBox(
+                isLoading = state.isLoading
+            ) {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .nestedScroll(scrollBehavior.nestedScrollConnection),
+                    contentPadding = paddingValues,
+                    state = listState
+                ) {
+                    if (state.hasArchivedThreads) {
+                        item(LazyListKeys.ARCHIVED) {
+                            GlassPillButton(
+                                text = stringResource(R.string.archived),
+                                icon = R.drawable.archived_outlined,
+                                onClick = { onNavigate(Screen.ArchivedThreads) },
+                                modifier = Modifier
+                                    .animateItem()
+                                    .selfAlignHorizontally()
+                            )
+                            Spacer(Modifier.height(10.dp))
+                        }
+                    }
+                    threadsList(
+                        pinnedConversations = state.pinnedConversations,
+                        conversations = conversations,
+                        searchQuery = state.searchQuery,
+                        sweetSelectState = sweetSelectState,
+                        onNavigate = onNavigate,
+                        sharedTransitionScope = this@ConversationsScreen,
+                        onHandleConversationsAction = onHandleConversationsAction,
+                        emptyState = {
+                            NoXFound(
+                                headlineText = R.string.no_convo_found,
+                                bodyText = R.string.no_convo_found_desc,
+                                icon = R.drawable.message_rounded
+                            )
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+fun LazyListScope.threadsList(
+    pinnedConversations: List<CuteConversation>,
+    conversations: LazyPagingItems<CuteConversation>,
+    searchQuery: String,
+    sweetSelectState: SweetSelectState<CuteConversation>,
+    onNavigate: (Screen) -> Unit,
+    sharedTransitionScope: SharedTransitionScope,
+    emptyState: @Composable () -> Unit,
+    onHandleConversationsAction: (ConversationsAction) -> Unit
+) {
+    threadsList(
+        pinnedConversations = pinnedConversations,
+        conversationCount = conversations.itemCount,
+        conversationKey = conversations.itemKey { it.threadId },
+        conversationAt = { conversations[it] },
+        isEmpty = conversations.itemCount == 0 && conversations.loadState.refresh is LoadState.NotLoading,
+        searchQuery = searchQuery,
+        sweetSelectState = sweetSelectState,
+        onNavigate = onNavigate,
+        sharedTransitionScope = sharedTransitionScope,
+        emptyState = emptyState
+    )
+}
+
+fun LazyListScope.threadsList(
+    pinnedConversations: List<CuteConversation>,
+    conversations: List<CuteConversation>,
+    sweetSelectState: SweetSelectState<CuteConversation>,
+    onNavigate: (Screen) -> Unit,
+    sharedTransitionScope: SharedTransitionScope,
+    emptyState: @Composable () -> Unit,
+    onHandleConversationsAction: (ConversationsAction) -> Unit
+) {
+    threadsList(
+        pinnedConversations = pinnedConversations,
+        conversationCount = conversations.size,
+        conversationKey = { conversations[it].threadId },
+        conversationAt = { conversations[it] },
+        isEmpty = conversations.isEmpty(),
+        sweetSelectState = sweetSelectState,
+        onNavigate = onNavigate,
+        sharedTransitionScope = sharedTransitionScope,
+        emptyState = emptyState
+    )
+}
+
+private fun LazyListScope.threadsList(
+    pinnedConversations: List<CuteConversation>,
+    conversationCount: Int,
+    conversationKey: (Int) -> Any,
+    conversationAt: (Int) -> CuteConversation?,
+    isEmpty: Boolean,
+    searchQuery: String = "",
+    sweetSelectState: SweetSelectState<CuteConversation>,
+    onNavigate: (Screen) -> Unit,
+    sharedTransitionScope: SharedTransitionScope,
+    emptyState: @Composable () -> Unit
+) {
+    item(LazyListKeys.PINNED_CONVERSATIONS) {
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .animateItem()
+        ) {
+            items(
+                items = pinnedConversations,
+                key = { it.threadId }
+            ) { conversation ->
+                val isSelected by remember(conversation) {
+                    derivedStateOf { sweetSelectState.isSelected(conversation) }
+                }
+                PinnedConversation(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .animateItem(),
+                    conversation = conversation,
+                    isSelected = isSelected,
+                    isInSelectionMode = sweetSelectState.isInSelectionMode,
+                    onClick = {
+                        if (sweetSelectState.isInSelectionMode) {
+                            sweetSelectState.toggle(conversation)
+                        } else {
+                            onNavigate(conversation.toDetailsScreen(searchQuery))
+                        }
+                    },
+                    onLongClick = { sweetSelectState.toggle(conversation) }
+                )
+            }
+        }
+    }
+
+    with(sharedTransitionScope) {
+        items(
+            count = conversationCount,
+            key = conversationKey
+        ) { index ->
+            val conversation = conversationAt(index) ?: return@items
+            val isSelected by sweetSelectState.isSelectedAsState(conversation)
+            Conversation(
+                conversation = conversation,
+                modifier = Modifier.animateItem(),
+                onClick = {
+                    if (sweetSelectState.isInSelectionMode) {
+                        sweetSelectState.toggle(conversation)
+                    } else {
+                        onNavigate(conversation.toDetailsScreen(searchQuery))
+                    }
+                },
+                onLongClick = { sweetSelectState.toggle(conversation) },
+                isSelected = isSelected
+            )
+        }
+    }
+
+    if (isEmpty && pinnedConversations.isEmpty()) {
+        item { emptyState() }
+    }
+}
+
+/**
+ * Opens the conversation, with its search prefilled when it matched [searchQuery] through its messages
+ */
+private fun CuteConversation.toDetailsScreen(searchQuery: String) = Screen.ConversationDetails(
+    threadId = threadId,
+    searchQuery = if (matchingMessagesCount > 0) searchQuery else ""
+)

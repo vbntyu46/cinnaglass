@@ -1,0 +1,206 @@
+package com.sosauce.cinnamon.core.ui.components
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.sosauce.cinnamon.R
+import com.sosauce.cinnamon.app.navigation.Screen
+import com.sosauce.cinnamon.core.ui.glass.GlassIcon
+import com.sosauce.cinnamon.core.ui.glass.GlassToolbarAction
+import com.sosauce.cinnamon.core.ui.glass.liquid.LiquidCapsule
+import com.sosauce.cinnamon.core.utils.LocalScreen
+import com.sosauce.cinnamon.features.contacts.domain.CuteContact
+import com.sosauce.cinnamon.features.messaging.domain.CuteConversation
+import com.sosauce.cinnamon.features.messaging.presentation.conversation.components.dialogs.DeleteConversationsDialog
+import com.sosauce.sweetselect.SweetSelectState
+import com.sosauce.cinnamon.core.ui.style.isMaterial
+import com.sosauce.cinnamon.core.ui.style.stylePress
+import com.sosauce.cinnamon.core.ui.style.styleError
+import androidx.compose.foundation.LocalIndication
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+
+/**
+ * Liquid Glass selection bar:  ( ✕ 3 )  ( 📌   🗄   🗑 )
+ */
+@Composable
+fun <T> SelectedBarSurface(
+    modifier: Modifier = Modifier,
+    items: List<T>,
+    multiSelectState: SweetSelectState<T>,
+    actions: @Composable (RowScope.() -> Unit)
+) {
+    val clearInteraction = remember { MutableInteractionSource() }
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = modifier
+            .navigationBarsPadding()
+            .padding(bottom = 8.dp)
+            .fillMaxWidth(0.92f)
+    ) {
+        LiquidCapsule(
+            contentPadding = PaddingValues(0.dp),
+            modifier = Modifier.stylePress(clearInteraction)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .clickable(
+                        interactionSource = clearInteraction,
+                        indication = if (isMaterial()) LocalIndication.current else null,
+                        onClick = { multiSelectState.clearSelected() }
+                    )
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+            ) {
+                GlassIcon(icon = R.drawable.close, contentDescription = null)
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = "${multiSelectState.selectedItems.size}",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MiuixTheme.colorScheme.onBackground
+                )
+            }
+        }
+
+        LiquidCapsule(
+            contentPadding = PaddingValues(0.dp),
+            modifier = Modifier.weight(1f)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 6.dp, vertical = 2.dp),
+                content = actions
+            )
+        }
+    }
+}
+
+/**
+ * Action shown as a button in a selected bar
+ *
+ * @param tint tint of the icon, the default content color when null
+ */
+data class SelectedBarAction(
+    @DrawableRes val icon: Int,
+    val tint: Color? = null,
+    val onClick: () -> Unit
+)
+
+/**
+ * Actions of a selected bar, spread inside the glass toolbar.
+ */
+@Composable
+fun RowScope.SelectedBarActions(
+    actions: List<SelectedBarAction>
+) {
+    actions.forEach { action ->
+        GlassToolbarAction(
+            icon = action.icon,
+            contentDescription = null,
+            tint = action.tint ?: MiuixTheme.colorScheme.onBackground,
+            onClick = action.onClick,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+@Composable
+fun ConversationsSelectedBar(
+    modifier: Modifier = Modifier,
+    items: List<CuteConversation>,
+    multiSelectState: SweetSelectState<CuteConversation>,
+    onDeleteConversations: () -> Unit,
+    onPinThreads: () -> Unit,
+    onArchiveThreads: () -> Unit
+) {
+    var showDeleteConversationsDialog by remember { mutableStateOf(false) }
+    val screen = LocalScreen.current
+
+    if (showDeleteConversationsDialog) {
+        DeleteConversationsDialog(
+            onDismissRequest = { showDeleteConversationsDialog = false },
+            onDelete = {
+                onDeleteConversations()
+                showDeleteConversationsDialog = false
+            },
+            numberOfConversations = multiSelectState.selectedItems.size
+        )
+    }
+
+    SelectedBarSurface(
+        modifier = modifier,
+        items = items,
+        multiSelectState = multiSelectState
+    ) {
+        SelectedBarActions(
+            actions = listOf(
+                SelectedBarAction(
+                    icon = R.drawable.pin_filled,
+                    onClick = onPinThreads
+                ),
+                SelectedBarAction(
+                    icon = if (screen is Screen.ArchivedThreads) R.drawable.unarchive else R.drawable.archive,
+                    onClick = onArchiveThreads
+                ),
+                SelectedBarAction(
+                    icon = R.drawable.delete_filled,
+                    tint = styleError(),
+                    onClick = { showDeleteConversationsDialog = true }
+                )
+            )
+        )
+    }
+}
+
+@Composable
+fun ContactsSelectedBar(
+    modifier: Modifier = Modifier,
+    items: List<CuteContact>,
+    multiSelectState: SweetSelectState<CuteContact>,
+    onToggleFavorite: () -> Unit,
+    onDeleteContacts: () -> Unit
+) {
+    SelectedBarSurface(
+        modifier = modifier,
+        items = items,
+        multiSelectState = multiSelectState
+    ) {
+        SelectedBarActions(
+            actions = listOf(
+                SelectedBarAction(
+                    icon = R.drawable.favorite_filled,
+                    onClick = onToggleFavorite
+                ),
+                SelectedBarAction(
+                    icon = R.drawable.delete_filled,
+                    tint = styleError(),
+                    onClick = onDeleteContacts
+                )
+            )
+        )
+    }
+}
